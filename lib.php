@@ -425,7 +425,7 @@ class format_grid extends core_courseformat\base {
      * @return null|moodle_url
      */
     public function get_view_url($section, $options = []) {
-        global $PAGE;
+        global $USER;
         $course = $this->get_course();
 
         if (array_key_exists('sr', $options)) {
@@ -436,8 +436,10 @@ class format_grid extends core_courseformat\base {
             $sectionno = $section;
         }
 
+        // The page context may not be set yet (course/format/update.php builds the return URL first),
+        // so use the editing flag of the user instead of $PAGE->user_is_editing().
         $context = context_course::instance($course->id);
-        if (!($PAGE->user_is_editing() && has_capability('moodle/course:update', $context))) {
+        if (!(!empty($USER->editing) && has_capability('moodle/course:update', $context))) {
             if (!empty($options['navigation']) && $sectionno !== null) {
                 // Display section on separate page when not editing.
                 $sectioninfo = $this->get_section($sectionno);
